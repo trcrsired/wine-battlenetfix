@@ -1,0 +1,24 @@
+From 71f41456bd2ea21c6bc3ecfb04447740b2ece8df Mon Sep 17 00:00:00 2001
+From: trcrsired <oyzawqgcfc@gmail.com>
+Date: Sat, 5 Dec 2026 02:31:37 +0800
+Subject: [PATCH 71/71] configure: Add dcomp tests to the build.
+
+---
+ configure | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/configure b/configure
+index 2e2be05eb2e..9ac7e6af6c4 100755
+--- a/configure
++++ b/configure
+@@ -22267,6 +22267,7 @@ wine_fn_config_makefile dlls/dbghelp enable_dbghelp
+ wine_fn_config_makefile dlls/dbghelp/tests enable_tests
+ wine_fn_config_makefile dlls/dciman32 enable_dciman32
+ wine_fn_config_makefile dlls/dcomp enable_dcomp
++wine_fn_config_makefile dlls/dcomp/tests enable_tests
+ wine_fn_config_makefile dlls/ddeml.dll16 enable_ddeml
+ wine_fn_config_makefile dlls/ddraw enable_ddraw
+ wine_fn_config_makefile dlls/ddraw/tests enable_tests
+-- 
+2.56.1
+

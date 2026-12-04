@@ -1,0 +1,202 @@
+From 7e9c9801679ba1a7be3f7c36a990e3fddfb2a491 Mon Sep 17 00:00:00 2001
+From: trcrsired <oyzawqgcfc@gmail.com>
+Date: Sat, 5 Dec 2026 02:30:22 +0800
+Subject: [PATCH 70/71] server: Regenerate protocol headers for dcomp requests.
+
+---
+ include/wine/server_protocol.h | 51 +++++++++++++++++++++++++++++++++-
+ server/request_handlers.h      | 16 +++++++++++
+ server/request_trace.h         | 34 +++++++++++++++++++++++
+ 3 files changed, 100 insertions(+), 1 deletion(-)
+
+diff --git a/include/wine/server_protocol.h b/include/wine/server_protocol.h
+index 251377a8fad..6a6e1cd33af 100644
+--- a/include/wine/server_protocol.h
++++ b/include/wine/server_protocol.h
+@@ -6247,6 +6247,46 @@ struct alpc_create_port_reply
+ };
+ 
+ 
++
++struct dcomp_create_shared_visual_request
++{
++    struct request_header __header;
++    char __pad_12[4];
++};
++struct dcomp_create_shared_visual_reply
++{
++    struct reply_header __header;
++    obj_handle_t  handle;
++    char __pad_12[4];
++};
++
++
++
++struct dcomp_set_shared_visual_info_request
++{
++    struct request_header __header;
++    obj_handle_t  handle;
++    client_ptr_t  target_root;
++};
++struct dcomp_set_shared_visual_info_reply
++{
++    struct reply_header __header;
++};
++
++
++
++struct dcomp_get_shared_visual_info_request
++{
++    struct request_header __header;
++    obj_handle_t  handle;
++};
++struct dcomp_get_shared_visual_info_reply
++{
++    struct reply_header __header;
++    client_ptr_t  target_root;
++};
++
++
+ enum request
+ {
+     REQ_new_process,
+@@ -6555,6 +6595,9 @@ enum request
+     REQ_d3dkmt_sync_wait,
+     REQ_d3dkmt_sync_signal,
+     REQ_alpc_create_port,
++    REQ_dcomp_create_shared_visual,
++    REQ_dcomp_set_shared_visual_info,
++    REQ_dcomp_get_shared_visual_info,
+     REQ_NB_REQUESTS
+ };
+ 
+@@ -6868,6 +6911,9 @@ union generic_request
+     struct d3dkmt_sync_wait_request d3dkmt_sync_wait_request;
+     struct d3dkmt_sync_signal_request d3dkmt_sync_signal_request;
+     struct alpc_create_port_request alpc_create_port_request;
++    struct dcomp_create_shared_visual_request dcomp_create_shared_visual_request;
++    struct dcomp_set_shared_visual_info_request dcomp_set_shared_visual_info_request;
++    struct dcomp_get_shared_visual_info_request dcomp_get_shared_visual_info_request;
+ };
+ union generic_reply
+ {
+@@ -7179,8 +7225,11 @@ union generic_reply
+     struct d3dkmt_sync_wait_reply d3dkmt_sync_wait_reply;
+     struct d3dkmt_sync_signal_reply d3dkmt_sync_signal_reply;
+     struct alpc_create_port_reply alpc_create_port_reply;
++    struct dcomp_create_shared_visual_reply dcomp_create_shared_visual_reply;
++    struct dcomp_set_shared_visual_info_reply dcomp_set_shared_visual_info_reply;
++    struct dcomp_get_shared_visual_info_reply dcomp_get_shared_visual_info_reply;
+ };
+ 
+-#define SERVER_PROTOCOL_VERSION 991
++#define SERVER_PROTOCOL_VERSION 992
+ 
+ #endif /* __WINE_WINE_SERVER_PROTOCOL_H */
+diff --git a/server/request_handlers.h b/server/request_handlers.h
+index e189afd1e29..28cd5f020e7 100644
+--- a/server/request_handlers.h
++++ b/server/request_handlers.h
+@@ -313,6 +313,9 @@ DECL_HANDLER(d3dkmt_mutex_release);
+ DECL_HANDLER(d3dkmt_sync_wait);
+ DECL_HANDLER(d3dkmt_sync_signal);
+ DECL_HANDLER(alpc_create_port);
++DECL_HANDLER(dcomp_create_shared_visual);
++DECL_HANDLER(dcomp_set_shared_visual_info);
++DECL_HANDLER(dcomp_get_shared_visual_info);
+ 
+ typedef void (*req_handler)( const void *req, void *reply );
+ static const req_handler req_handlers[REQ_NB_REQUESTS] =
+@@ -623,6 +626,9 @@ static const req_handler req_handlers[REQ_NB_REQUESTS] =
+     (req_handler)req_d3dkmt_sync_wait,
+     (req_handler)req_d3dkmt_sync_signal,
+     (req_handler)req_alpc_create_port,
++    (req_handler)req_dcomp_create_shared_visual,
++    (req_handler)req_dcomp_set_shared_visual_info,
++    (req_handler)req_dcomp_get_shared_visual_info,
+ };
+ 
+ C_ASSERT( sizeof(abstime_t) == 8 );
+@@ -2380,3 +2386,13 @@ C_ASSERT( offsetof(struct alpc_create_port_request, max_msg_len) == 16 );
+ C_ASSERT( sizeof(struct alpc_create_port_request) == 24 );
+ C_ASSERT( offsetof(struct alpc_create_port_reply, handle) == 8 );
+ C_ASSERT( sizeof(struct alpc_create_port_reply) == 16 );
++C_ASSERT( sizeof(struct dcomp_create_shared_visual_request) == 16 );
++C_ASSERT( offsetof(struct dcomp_create_shared_visual_reply, handle) == 8 );
++C_ASSERT( sizeof(struct dcomp_create_shared_visual_reply) == 16 );
++C_ASSERT( offsetof(struct dcomp_set_shared_visual_info_request, handle) == 12 );
++C_ASSERT( offsetof(struct dcomp_set_shared_visual_info_request, target_root) == 16 );
++C_ASSERT( sizeof(struct dcomp_set_shared_visual_info_request) == 24 );
++C_ASSERT( offsetof(struct dcomp_get_shared_visual_info_request, handle) == 12 );
++C_ASSERT( sizeof(struct dcomp_get_shared_visual_info_request) == 16 );
++C_ASSERT( offsetof(struct dcomp_get_shared_visual_info_reply, target_root) == 8 );
++C_ASSERT( sizeof(struct dcomp_get_shared_visual_info_reply) == 16 );
+diff --git a/server/request_trace.h b/server/request_trace.h
+index 9718380da63..bb9f48444cb 100644
+--- a/server/request_trace.h
++++ b/server/request_trace.h
+@@ -3520,6 +3520,31 @@ static void dump_alpc_create_port_reply( const struct alpc_create_port_reply *re
+     fprintf( stderr, " handle=%04x", req->handle );
+ }
+ 
++static void dump_dcomp_create_shared_visual_request( const struct dcomp_create_shared_visual_request *req )
++{
++}
++
++static void dump_dcomp_create_shared_visual_reply( const struct dcomp_create_shared_visual_reply *req )
++{
++    fprintf( stderr, " handle=%04x", req->handle );
++}
++
++static void dump_dcomp_set_shared_visual_info_request( const struct dcomp_set_shared_visual_info_request *req )
++{
++    fprintf( stderr, " handle=%04x", req->handle );
++    dump_uint64( ", target_root=", &req->target_root );
++}
++
++static void dump_dcomp_get_shared_visual_info_request( const struct dcomp_get_shared_visual_info_request *req )
++{
++    fprintf( stderr, " handle=%04x", req->handle );
++}
++
++static void dump_dcomp_get_shared_visual_info_reply( const struct dcomp_get_shared_visual_info_reply *req )
++{
++    dump_uint64( " target_root=", &req->target_root );
++}
++
+ typedef void (*dump_func)( const void *req );
+ 
+ static const dump_func req_dumpers[REQ_NB_REQUESTS] =
+@@ -3830,6 +3855,9 @@ static const dump_func req_dumpers[REQ_NB_REQUESTS] =
+     (dump_func)dump_d3dkmt_sync_wait_request,
+     (dump_func)dump_d3dkmt_sync_signal_request,
+     (dump_func)dump_alpc_create_port_request,
++    (dump_func)dump_dcomp_create_shared_visual_request,
++    (dump_func)dump_dcomp_set_shared_visual_info_request,
++    (dump_func)dump_dcomp_get_shared_visual_info_request,
+ };
+ 
+ static const dump_func reply_dumpers[REQ_NB_REQUESTS] =
+@@ -4140,6 +4168,9 @@ static const dump_func reply_dumpers[REQ_NB_REQUESTS] =
+     (dump_func)dump_d3dkmt_sync_wait_reply,
+     NULL,
+     (dump_func)dump_alpc_create_port_reply,
++    (dump_func)dump_dcomp_create_shared_visual_reply,
++    NULL,
++    (dump_func)dump_dcomp_get_shared_visual_info_reply,
+ };
+ 
+ static const char * const req_names[REQ_NB_REQUESTS] =
+@@ -4450,6 +4481,9 @@ static const char * const req_names[REQ_NB_REQUESTS] =
+     "d3dkmt_sync_wait",
+     "d3dkmt_sync_signal",
+     "alpc_create_port",
++    "dcomp_create_shared_visual",
++    "dcomp_set_shared_visual_info",
++    "dcomp_get_shared_visual_info",
+ };
+ 
+ static const struct
+-- 
+2.56.1
+

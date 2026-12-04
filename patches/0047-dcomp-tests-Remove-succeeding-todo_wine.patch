@@ -1,0 +1,48 @@
+From edac31f3d96829daebb05c6edef6bf9f39bd843f Mon Sep 17 00:00:00 2001
+From: Zhiyi Zhang <zzhang@codeweavers.com>
+Date: Fri, 13 Mar 2026 10:13:35 +0800
+Subject: [PATCH 47/71] dcomp/tests: Remove succeeding todo_wine.
+
+---
+ dlls/dcomp/tests/dcomp.c | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/dlls/dcomp/tests/dcomp.c b/dlls/dcomp/tests/dcomp.c
+index 3dd4d47b858..a4bc2be3c53 100644
+--- a/dlls/dcomp/tests/dcomp.c
++++ b/dlls/dcomp/tests/dcomp.c
+@@ -1169,7 +1169,6 @@ static void test_visual_SetBitmapInterpolationMode(void)
+     for (i = 0; i < ARRAY_SIZE(tests); i++)
+     {
+         hr = IDCompositionVisual_SetBitmapInterpolationMode(visual, tests[i].mode);
+-        todo_wine
+         ok(hr == tests[i].hr, "Got unexpected hr %#lx.\n", hr);
+     }
+ 
+@@ -1221,7 +1220,6 @@ static void test_visual_SetBorderMode(void)
+     for (i = 0; i < ARRAY_SIZE(tests); i++)
+     {
+         hr = IDCompositionVisual_SetBorderMode(visual, tests[i].mode);
+-        todo_wine
+         ok(hr == tests[i].hr, "Got unexpected hr %#lx.\n", hr);
+     }
+ 
+@@ -1273,7 +1271,6 @@ static void test_visual_SetBackFaceVisibility(void)
+     for (i = 0; i < ARRAY_SIZE(tests); i++)
+     {
+         hr = IDCompositionVisual2_SetBackFaceVisibility(visual, tests[i].visibility);
+-        todo_wine
+         ok(hr == tests[i].hr, "Got unexpected hr %#lx.\n", hr);
+     }
+ 
+@@ -1310,7 +1307,6 @@ static void test_visual_SetOffsetX(void)
+     ok(hr == S_OK, "Got unexpected hr %#lx.\n", hr);
+ 
+     hr = IDCompositionVisual_SetOffsetX(visual, 0);
+-    todo_wine
+     ok(hr == S_OK, "Got unexpected hr %#lx.\n", hr);
+ 
+     IDCompositionVisual_Release(visual);
+-- 
+2.56.1
+
